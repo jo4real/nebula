@@ -835,9 +835,99 @@ input[type="range"] {
   pointer-events: none;
   box-shadow: 0 0 8px var(--accent-cyan);
 }
+
+/* ============================================================
+   IMPLEMENTACIÓN MULTIUSUARIO — INICIO DE SESIÓN Y USUARIOS
+   ============================================================ */
+.nb-hidden { display: none !important; }
+body.locked #hud-bar, body.locked #nexus-orb, body.locked #spiral-menu, body.locked #widget-clock { display: none !important; }
+#login-screen {
+  position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: radial-gradient(60% 50% at 20% 15%, rgba(0,240,255,0.12), transparent 70%), radial-gradient(50% 45% at 85% 85%, rgba(168,85,247,0.16), transparent 70%), rgba(5,5,16,0.55);
+  transition: opacity 0.45s, visibility 0.45s; overflow: auto;
+}
+#login-screen.off { opacity: 0; visibility: hidden; pointer-events: none; }
+.login-card {
+  width: min(400px, 100%); margin: auto; background: var(--glass); backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  border: 1px solid var(--glass-border); border-radius: 22px; padding: 30px 26px 18px; box-shadow: var(--shadow-deep), 0 0 50px rgba(0,240,255,0.12);
+  display: flex; flex-direction: column; gap: 12px; animation: windowIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); color: var(--text-primary);
+}
+.login-orb {
+  width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet)); border: 2px solid rgba(255,255,255,0.3);
+  box-shadow: 0 0 30px rgba(0,240,255,0.5), 0 0 60px rgba(168,85,247,0.3), inset 0 0 20px rgba(255,255,255,0.2);
+}
+.login-orb .orb-core { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, transparent 70%); }
+.login-card h1 { text-align: center; font-size: 28px; font-weight: 300; letter-spacing: 3px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.login-sub { text-align: center; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
+.login-card input:not([type=checkbox]), .nb-input {
+  width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 14px;
+  font-size: 15px; color: var(--text-primary); outline: none; user-select: text; font-family: var(--font-ui);
+}
+.login-card input:focus, .nb-input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(0,240,255,0.15); }
+.login-pw { position: relative; }
+.login-pw input { padding-right: 46px !important; }
+.login-pw button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 16px; cursor: pointer; opacity: 0.7; color: var(--text-primary); }
+.login-remember { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.login-remember input { accent-color: var(--accent-cyan); width: 16px; height: 16px; }
+.login-btn {
+  height: 46px; border: none; border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #001018;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet)); box-shadow: 0 0 25px rgba(0,240,255,0.35); transition: filter 0.2s, transform 0.2s;
+}
+.login-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.login-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.login-msg { min-height: 18px; text-align: center; font-size: 13px; color: #ff6b81; }
+.login-msg.ok { color: #4ade80; }
+.login-server { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+.login-server input { font-family: var(--font-mono) !important; font-size: 12px !important; padding: 10px 12px !important; }
+.login-server .row { display: flex; gap: 8px; } .login-server .row .tool-btn { flex: 1; justify-content: center; }
+.login-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; font-size: 12px; color: var(--text-secondary); }
+.login-mode i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+.login-mode.srv i { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+.hud-user { cursor: pointer; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--glass-border); color: var(--text-primary); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-user:hover, #hud-logout:hover { background: rgba(0,240,255,0.1); }
+.hud-user b { color: var(--accent-cyan); font-weight: 600; }
+#hud-logout { cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+.nb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.nb-table th, .nb-table td { padding: 8px 6px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); white-space: nowrap; }
+.nb-table th { color: var(--accent-cyan); font-size: 12px; font-weight: 600; }
+.nb-table select { background: rgba(0,0,0,0.3); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 3px 6px; font-size: 12px; }
+.nb-table select option, .nb-form select option { background: #0a0a1f; }
+.nb-table .acts { display: flex; gap: 4px; }
+.nb-table .acts .tool-btn { padding: 4px 8px; }
+.tool-btn.danger:hover { background: rgba(239,68,68,0.35); border-color: #ef4444; }
+.nb-wrap { overflow-x: auto; }
+.nb-pill { border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 700; border: 1px solid; background: none; cursor: pointer; }
+.nb-pill.on { color: #4ade80; border-color: #4ade80; } .nb-pill.off { color: #ff6b81; border-color: #ff6b81; } .nb-pill:disabled { cursor: default; opacity: 0.7; }
+.nb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: end; }
+.nb-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-secondary); }
+.nb-form .nb-input { padding: 8px 10px; font-size: 13px; }
+.nb-form .tool-btn { height: 36px; justify-content: center; }
+.nb-role { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: rgba(0,240,255,0.12); color: var(--accent-cyan); }
+.nb-you { font-size: 11px; color: var(--accent-violet); }
 </style>
 </head>
-<body>
+<body class="locked">
+<!-- Pantalla de inicio de sesión (implementación multiusuario) -->
+<div id="login-screen">
+  <form class="login-card" id="login-form" novalidate autocomplete="on">
+    <div class="login-orb"><div class="orb-core"></div></div>
+    <h1>NebulaOS</h1>
+    <div class="login-sub">Acceso al núcleo</div>
+    <input id="login-user" placeholder="Usuario" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <div class="login-pw"><input id="login-pass" type="password" placeholder="Contraseña" autocomplete="current-password"><button type="button" id="login-eye" title="Mostrar contraseña" aria-label="Mostrar contraseña">👁</button></div>
+    <label class="login-remember"><input type="checkbox" id="login-remember" checked> Mantener la sesión iniciada en este dispositivo</label>
+    <button type="submit" class="login-btn" id="login-btn">Iniciar sesión</button>
+    <div class="login-msg" id="login-msg" role="alert"></div>
+    <div class="login-server nb-hidden" id="login-server">
+      <div>Pega la URL de tu App Script (termina en <b>/exec</b>). Déjala vacía para usar el modo local.</div>
+      <input id="server-url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" spellcheck="false">
+      <div class="row"><button type="button" class="tool-btn" id="server-save">Guardar</button><button type="button" class="tool-btn" id="server-test">Probar conexión</button></div>
+    </div>
+    <div class="login-footer"><span class="login-mode" id="login-mode"><i></i><span></span></span><button type="button" class="tool-btn" id="server-toggle">⚙ Servidor</button></div>
+  </form>
+</div>
+
 <!-- Lienzo de partículas de fondo -->
 <canvas id="particle-canvas"></canvas>
 
@@ -854,8 +944,10 @@ input[type="range"] {
       </div>
     </div>
     <div class="hud-right">
+      <span id="hud-user" class="hud-user" title="Mi cuenta">👤 <b></b> <span></span></span>
       <span id="status-theme" style="cursor:pointer" title="Cambiar tema">◐</span>
       <span id="status-notify" style="cursor:pointer" title="Notificaciones">◉</span>
+      <span id="hud-logout" title="Cerrar sesión">⏻</span>
     </div>
   </div>
 
@@ -904,19 +996,180 @@ input[type="range"] {
   const uid = () => 'w' + Math.random().toString(36).slice(2, 10);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-  // ---------- Persistencia ----------
+  /* ==========================================================================
+     CONFIGURACIÓN DEL SERVIDOR  ←  ÚNICA LÍNEA QUE DEBES EDITAR
+     Pega entre las comillas la URL de tu App Script (la que termina en /exec).
+     Si la dejas vacía, NebulaOS funciona en "modo local": los usuarios se
+     guardan solo en este navegador (útil para probar).
+     Usuario inicial: ethan  ·  Contraseña inicial: 2019e
+     ========================================================================== */
+  const SERVIDOR_URL = '';
+
+  /* ===================== Conexión con el servidor (App Script) ===================== */
+  const ROLES = ['admin', 'usuario', 'invitado'];
+  const ROLE_NAMES = { admin: 'Administrador', usuario: 'Usuario', invitado: 'Invitado' };
+  /* Apps del rol Invitado — edita esta lista si quieres cambiar sus permisos */
+  const GUEST_APPS = ['writer', 'calc', 'draw', 'weather', 'snake', 'tetris', 'memory', 'asteroids', 'puzzle', 'reaction', 'settings'];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const srvURL = () => { let u = ''; try { u = localStorage.getItem('nebula_g_srv') || ''; } catch (e) {} return (u || SERVIDOR_URL || '').trim(); };
+  const fail = (m, c) => { const e = new Error(m); e.codigo = c || ''; return e; };
+  let SES = null;
+
+  async function api(accion, datos) {
+  const token = SES && SES.token, url = srvURL();
+  if (!url) return LOCAL.run(accion, datos || {}, token);
+  let r;
+  try {
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify({ accion, datos: datos || {}, token }), redirect: 'follow' });
+    r = await res.json();
+  } catch (e) { const er = fail('No se pudo conectar con el servidor. Revisa tu conexión o la URL del App Script.'); er.red = true; throw er; }
+  if (!r || !r.ok) throw fail((r && r.error) || 'Error desconocido', r && r.codigo);
+  return r;
+  }
+
+  /* ----- Modo local: mismas reglas que el App Script, guardado en este navegador ----- */
+  const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  async function sha(t, sal) {
+  const s = sal + ':' + t;
+  if (window.crypto && crypto.subtle) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  return (a >>> 0).toString(16) + (b >>> 0).toString(16);
+  }
+  const LOCAL = {
+  H: 12 * 3600e3,
+  db() { let d = null; try { d = JSON.parse(localStorage.getItem('nebula_g_db')); } catch (e) {} return d && d.users ? d : { users: {}, ses: {}, fallos: {} }; },
+  async run(a, x, token) {
+    const d = this.db();
+    if (!Object.keys(d.users).length) {
+      const sal = rid();
+      d.users.ethan = { usuario: 'ethan', nombre: 'Ethan', rol: 'admin', activo: true, sal, hash: await sha('2019e', sal), creado: Date.now(), ultimo: '', por: 'sistema' };
+    }
+    const f = this.A[a]; if (!f) throw fail('Acción desconocida');
+    try { return Object.assign({ ok: true }, await f.call(this, d, x, token)); }
+    finally { try { localStorage.setItem('nebula_g_db', JSON.stringify(d)); } catch (e) {} }
+  },
+  ses(d, t, admin) {
+    const s = t && d.ses[t], now = Date.now();
+    if (!s || !s.activa) throw fail('Tu sesión fue cerrada', 'SESION');
+    if (s.expira < now) { s.activa = false; throw fail('Tu sesión expiró', 'SESION'); }
+    const u = d.users[s.usuario];
+    if (!u || !u.activo) { s.activa = false; throw fail('Tu cuenta fue desactivada', 'SESION'); }
+    if (admin && u.rol !== 'admin') throw fail('Solo un administrador puede hacer esto');
+    s.ultima = now; s.expira = now + this.H; s.rol = u.rol;
+    return { s, u, t };
+  },
+  pub: u => ({ usuario: u.usuario, nombre: u.nombre || u.usuario, rol: u.rol }),
+  vUser(v) { const s = String(v || '').trim().toLowerCase(); if (!/^[a-z0-9._-]{3,30}$/.test(s)) throw fail('El usuario debe tener de 3 a 30 caracteres: letras minúsculas, números, punto, guion o guion bajo'); return s; },
+  vPass(v) { if (String(v || '').length < 4) throw fail('La contraseña debe tener al menos 4 caracteres'); },
+  vRol(v) { if (!ROLES.includes(v)) throw fail('Rol no válido'); return v; },
+  guard(d, u, yo) {
+    if (u.usuario === yo.u.usuario) throw fail('No puedes desactivar, degradar ni eliminar tu propia cuenta');
+    if (u.rol === 'admin' && !Object.values(d.users).some(x => x.rol === 'admin' && x.activo && x.usuario !== u.usuario)) throw fail('Debe quedar al menos un administrador activo');
+  },
+  closeOf(d, usuario, except) { let n = 0; for (const t in d.ses) { const s = d.ses[t]; if (s.usuario === usuario && s.activa && t !== except) { s.activa = false; n++; } } return n; },
+  sid: t => t.slice(0, 16),
+  A: {
+    async login(d, x) {
+      const u0 = String(x.usuario || '').trim().toLowerCase(), p = String(x.clave || '');
+      if (!u0 || !p) throw fail('Escribe usuario y contraseña');
+      const fl = d.fallos[u0];
+      if (fl && fl.n >= 5 && Date.now() - fl.t < 3e5) throw fail('Demasiados intentos. Espera 5 minutos.');
+      const u = d.users[u0];
+      if (!u || await sha(p, u.sal) !== u.hash) { d.fallos[u0] = { n: (fl && Date.now() - fl.t < 3e5 ? fl.n : 0) + 1, t: Date.now() }; throw fail('Usuario o contraseña incorrectos'); }
+      if (!u.activo) throw fail('Tu cuenta está desactivada. Contacta al administrador.');
+      delete d.fallos[u0];
+      const t = rid() + rid(), now = Date.now();
+      d.ses[t] = { usuario: u.usuario, rol: u.rol, activa: true, creada: now, ultima: now, expira: now + this.H, dispositivo: String(x.dispositivo || '').slice(0, 120) };
+      u.ultimo = now;
+      for (const k in d.ses) if (!d.ses[k].activa || d.ses[k].expira < now) delete d.ses[k];
+      return { token: t, usuario: this.pub(u) };
+    },
+    async validar(d, x, t) { return { usuario: this.pub(this.ses(d, t).u) }; },
+    async salir(d, x, t) { if (d.ses[t]) d.ses[t].activa = false; return {}; },
+    async cambiarClave(d, x, t) {
+      const { u } = this.ses(d, t);
+      if (await sha(String(x.actual || ''), u.sal) !== u.hash) throw fail('La contraseña actual no es correcta');
+      this.vPass(x.nueva); u.sal = rid(); u.hash = await sha(x.nueva, u.sal); return {};
+    },
+    async usuarios(d, x, t) {
+      this.ses(d, t, true);
+      const now = Date.now(), act = Object.values(d.ses).filter(s => s.activa && s.expira > now);
+      return { roles: ROLES, usuarios: Object.values(d.users).map(u => ({ usuario: u.usuario, nombre: u.nombre, rol: u.rol, activo: u.activo, creado: u.creado, ultimo_acceso: u.ultimo, sesiones: act.filter(s => s.usuario === u.usuario).length })) };
+    },
+    async sesiones(d, x, t) {
+      this.ses(d, t, true);
+      const now = Date.now();
+      return { sesiones: Object.entries(d.ses).filter(([k, s]) => s.activa && s.expira > now).map(([k, s]) => ({ id: this.sid(k), usuario: s.usuario, rol: s.rol, creada: s.creada, ultima: s.ultima, dispositivo: s.dispositivo, propia: k === t })) };
+    },
+    async crearUsuario(d, x, t) {
+      const yo = this.ses(d, t, true), u = this.vUser(x.usuario);
+      if (d.users[u]) throw fail('Ya existe un usuario llamado "' + u + '"');
+      this.vPass(x.clave);
+      const rol = this.vRol(x.rol), sal = rid();
+      d.users[u] = { usuario: u, nombre: String(x.nombre || u).slice(0, 60), rol, activo: true, sal, hash: await sha(x.clave, sal), creado: Date.now(), ultimo: '', por: yo.u.usuario };
+      return {};
+    },
+    async editarUsuario(d, x, t) {
+      const yo = this.ses(d, t, true), u = d.users[String(x.usuario || '').toLowerCase()];
+      if (!u) throw fail('Usuario no encontrado');
+      if (x.nombre != null) u.nombre = String(x.nombre).slice(0, 60);
+      if (x.rol != null) { const r = this.vRol(x.rol); if (u.rol === 'admin' && r !== 'admin') this.guard(d, u, yo); u.rol = r; }
+      if (x.activo != null) { if (!x.activo) { this.guard(d, u, yo); this.closeOf(d, u.usuario); } u.activo = !!x.activo; }
+      return {};
+    },
+    async restablecerClave(d, x, t) {
+      const yo = this.ses(d, t, true), u = d.users[String(x.usuario || '').toLowerCase()];
+      if (!u) throw fail('Usuario no encontrado');
+      this.vPass(x.clave); u.sal = rid(); u.hash = await sha(x.clave, u.sal);
+      if (u.usuario !== yo.u.usuario) this.closeOf(d, u.usuario);
+      return {};
+    },
+    async eliminarUsuario(d, x, t) {
+      const yo = this.ses(d, t, true), u = d.users[String(x.usuario || '').toLowerCase()];
+      if (!u) throw fail('Usuario no encontrado');
+      this.guard(d, u, yo); this.closeOf(d, u.usuario); delete d.users[u.usuario]; return {};
+    },
+    async cerrarSesion(d, x, t) {
+      this.ses(d, t, true);
+      const k = Object.keys(d.ses).find(k => this.sid(k) === x.id);
+      if (!k) throw fail('La sesión ya no existe');
+      d.ses[k].activa = false; return {};
+    },
+    async cerrarSesionesDe(d, x, t) { this.ses(d, t, true); return { cerradas: this.closeOf(d, String(x.usuario || '').toLowerCase(), t) }; }
+  }
+  };
+
+  /* ----- Sesión guardada en el dispositivo ----- */
+  function loadSes() { for (const s of [localStorage, sessionStorage]) { try { const v = JSON.parse(s.getItem('nebula_g_ses')); if (v && v.token) return v; } catch (e) {} } return null; }
+  function saveSes(v, remember) { try { localStorage.removeItem('nebula_g_ses'); sessionStorage.removeItem('nebula_g_ses'); (remember ? localStorage : sessionStorage).setItem('nebula_g_ses', JSON.stringify(v)); } catch (e) {} }
+  function clearSes() { try { localStorage.removeItem('nebula_g_ses'); sessionStorage.removeItem('nebula_g_ses'); } catch (e) {} SES = null; }
+  const deviceName = () => {
+  const ua = navigator.userAgent;
+  const b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Navegador';
+  const o = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  return b + (o ? ' · ' + o : '') + ' · ' + screen.width + '×' + screen.height;
+  };
+  const fdt = v => { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? '—' : d.toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+
+  // ---------- Persistencia (separada por usuario) ----------
+  let NS = null; // usuario conectado: cada uno tiene sus propios documentos, archivos y ajustes
   const Store = {
+    prefix() { return 'nebula_u_' + (NS || '_') + '_'; },
     get(key, def = null) {
       try {
-        const raw = localStorage.getItem('nebula_' + key);
+        const raw = localStorage.getItem(this.prefix() + key);
         return raw ? JSON.parse(raw) : def;
       } catch { return def; }
     },
     set(key, val) {
-      try { localStorage.setItem('nebula_' + key, JSON.stringify(val)); } catch {}
+      try { localStorage.setItem(this.prefix() + key, JSON.stringify(val)); } catch {}
     },
     remove(key) {
-      localStorage.removeItem('nebula_' + key);
+      localStorage.removeItem(this.prefix() + key);
     }
   };
 
@@ -2524,6 +2777,20 @@ input[type="range"] {
     content.className = 'app-body';
     content.innerHTML = `
       <div class="settings-section">
+        <h3>Mi cuenta</h3>
+        <div class="settings-row"><span>Usuario</span><span style="opacity:0.8">${esc(Auth.user.usuario)}</span></div>
+        <div class="settings-row"><span>Nombre</span><span style="opacity:0.8">${esc(Auth.user.nombre)}</span></div>
+        <div class="settings-row"><span>Rol</span><span class="nb-role">${ROLE_NAMES[Auth.user.rol]}</span></div>
+        <div class="settings-row"><span>Servidor</span><span style="opacity:0.8">${srvURL() ? 'Google Sheets' : 'Modo local (este navegador)'}</span></div>
+        <form class="nb-form" id="cfg-pw" autocomplete="off" style="margin-top:12px">
+          <label>Contraseña actual<input class="nb-input" type="password" name="a" autocomplete="current-password"></label>
+          <label>Nueva contraseña<input class="nb-input" type="password" name="n" autocomplete="new-password"></label>
+          <label>Repetir nueva<input class="nb-input" type="password" name="r" autocomplete="new-password"></label>
+          <button class="tool-btn" type="submit">Cambiar contraseña</button>
+        </form>
+        <button class="tool-btn" id="cfg-logout" style="margin-top:12px">⏻ Cerrar sesión</button>
+      </div>
+      <div class="settings-section">
         <h3>Apariencia</h3>
         <div class="settings-row">
           <span>Tema</span>
@@ -2567,18 +2834,30 @@ input[type="range"] {
     let total = 0;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k.startsWith('nebula_')) total += (localStorage.getItem(k) || '').length;
+      if (k.startsWith(Store.prefix())) total += (localStorage.getItem(k) || '').length;
     }
     content.querySelector('#cfg-storage').textContent = (total / 1024).toFixed(1) + ' KB';
+
+    content.querySelector('#cfg-logout').onclick = () => Auth.logout();
+    content.querySelector('#cfg-pw').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target, a = f.a.value, n = f.n.value, r = f.r.value;
+      if (n !== r) return Notify.show('Mi cuenta', 'Las contraseñas nuevas no coinciden', '⚠');
+      if (n.length < 4) return Notify.show('Mi cuenta', 'La contraseña debe tener al menos 4 caracteres', '⚠');
+      const btn = f.querySelector('button'); btn.disabled = true;
+      try { await api('cambiarClave', { actual: a, nueva: n }); f.reset(); Notify.show('Mi cuenta', 'Contraseña cambiada', '🔑'); }
+      catch (er) { Auth.apiError(er); }
+      btn.disabled = false;
+    };
 
     const stats = Store.get('usage_stats', {});
     content.querySelector('#cfg-stats').innerHTML = Object.entries(stats)
       .map(([k, v]) => `<div>${k}: ${v} aperturas</div>`).join('') || 'Sin datos aún';
 
     content.querySelector('#cfg-reset').onclick = () => {
-      if (confirm('¿Borrar todos los datos de NebulaOS?')) {
+      if (confirm('¿Borrar todos TUS datos de NebulaOS en este navegador?')) {
         Object.keys(localStorage).forEach(k => {
-          if (k.startsWith('nebula_')) localStorage.removeItem(k);
+          if (k.startsWith(Store.prefix())) localStorage.removeItem(k);
         });
         Notify.show('CoreConfig', 'Datos restablecidos. Recarga la página.', '⚙');
       }
@@ -2587,9 +2866,123 @@ input[type="range"] {
     WindowManager.create({
       title: 'CoreConfig',
       icon: '⚙',
-      width: 420,
-      height: 480,
+      width: 460,
+      height: 560,
       content
+    });
+  });
+
+  // ============================================================
+  // APLICACIÓN: USUARIOS (solo administradores)
+  // ============================================================
+  registerApp('users', {
+    name: 'Usuarios',
+    icon: '👥',
+    desc: 'Cuentas, roles y sesiones'
+  }, function () {
+    if (WindowManager.windows.has('app-users')) return WindowManager.focus('app-users');
+    const content = document.createElement('div');
+    content.style.cssText = 'height:100%;display:flex;flex-direction:column';
+    content.innerHTML = `
+      <div class="app-toolbar">
+        <button class="tool-btn" data-x="ref">↻ Actualizar</button>
+        <span style="font-size:12px;opacity:0.7">${srvURL() ? 'Conectado a Google Sheets' : 'Modo local (este navegador)'}</span>
+      </div>
+      <div style="flex:1;overflow:auto;padding:16px">
+        <div class="settings-section">
+          <h3>Crear usuario</h3>
+          <form class="nb-form" id="nu-form" autocomplete="off">
+            <label>Usuario<input class="nb-input" name="u" placeholder="ej. maria" autocapitalize="off" spellcheck="false"></label>
+            <label>Nombre<input class="nb-input" name="n" placeholder="María Pérez"></label>
+            <label>Contraseña<input class="nb-input" name="p" type="password" autocomplete="new-password"></label>
+            <label>Rol<select class="nb-input" name="r">${ROLES.map(r => `<option value="${r}" ${r === 'usuario' ? 'selected' : ''}>${ROLE_NAMES[r]}</option>`).join('')}</select></label>
+            <button class="tool-btn" type="submit">＋ Crear</button>
+          </form>
+          <div style="font-size:12px;opacity:0.7;margin-top:10px;line-height:1.5"><b>Administrador:</b> todo, incluida esta app · <b>Usuario:</b> todas las apps menos Usuarios · <b>Invitado:</b> AetherWrite, QuantumCalc, LuminaDraw, SkyPulse, los juegos y CoreConfig.</div>
+        </div>
+        <div class="settings-section">
+          <h3>Usuarios</h3>
+          <div class="nb-wrap"><table class="nb-table" id="nu-list"><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th>Sesiones</th><th>Acciones</th></tr></thead><tbody><tr><td colspan="7" style="opacity:0.6">Cargando…</td></tr></tbody></table></div>
+        </div>
+        <div class="settings-section">
+          <h3>Sesiones activas</h3>
+          <div class="nb-wrap"><table class="nb-table" id="ns-list"><thead><tr><th>Usuario</th><th>Rol</th><th>Inicio</th><th>Última actividad</th><th>Dispositivo</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>`;
+
+    let busy = false, timer = null;
+    const load = async () => {
+      if (busy) return; busy = true;
+      try {
+        const [a, s] = await Promise.all([api('usuarios'), api('sesiones')]);
+        content.querySelector('#nu-list tbody').innerHTML = a.usuarios.map(u => {
+          const me = u.usuario === Auth.user.usuario;
+          return `<tr data-u="${esc(u.usuario)}">
+            <td><b>${esc(u.usuario)}</b> ${me ? '<span class="nb-you">(tú)</span>' : ''}</td>
+            <td>${esc(u.nombre || '')}</td>
+            <td><select data-a="rol" ${me ? 'disabled' : ''}>${ROLES.map(r => `<option value="${r}" ${u.rol === r ? 'selected' : ''}>${ROLE_NAMES[r]}</option>`).join('')}</select></td>
+            <td><button class="nb-pill ${u.activo ? 'on' : 'off'}" data-a="act" ${me ? 'disabled' : ''} title="Activar / desactivar cuenta">${u.activo ? 'Activo' : 'Inactivo'}</button></td>
+            <td>${fdt(u.ultimo_acceso)}</td><td>${u.sesiones}</td>
+            <td><div class="acts">
+              <button class="tool-btn" data-a="pw" title="Restablecer contraseña">🔑</button>
+              <button class="tool-btn" data-a="kick" title="Cerrar sus sesiones">⏏</button>
+              ${me ? '' : '<button class="tool-btn danger" data-a="del" title="Eliminar usuario">🗑</button>'}
+            </div></td></tr>`;
+        }).join('') || '<tr><td colspan="7">Sin usuarios</td></tr>';
+        content.querySelector('#ns-list tbody').innerHTML = s.sesiones.map(x => `<tr>
+            <td><b>${esc(x.usuario)}</b> ${x.propia ? '<span class="nb-you">(esta)</span>' : ''}</td>
+            <td><span class="nb-role">${ROLE_NAMES[x.rol] || esc(x.rol)}</span></td>
+            <td>${fdt(x.creada)}</td><td>${fdt(x.ultima)}</td><td>${esc(x.dispositivo || '—')}</td>
+            <td>${x.propia ? '' : `<button class="tool-btn danger" data-a="end" data-id="${esc(x.id)}">Cerrar</button>`}</td></tr>`).join('')
+          || '<tr><td colspan="6" style="opacity:0.6">No hay sesiones activas</td></tr>';
+      } catch (e) { Auth.apiError(e); }
+      busy = false;
+    };
+    const run = async (accion, datos, msg) => {
+      let ok = false;
+      try { const r = await api(accion, datos); ok = true; if (msg) Notify.show('Usuarios', esc(typeof msg === 'function' ? msg(r) : msg), '👥'); }
+      catch (e) { Auth.apiError(e); }
+      load(); return ok;
+    };
+
+    content.querySelector('#nu-form').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      const d = { usuario: f.u.value.trim().toLowerCase(), nombre: f.n.value.trim(), clave: f.p.value, rol: f.r.value };
+      if (!d.usuario || !d.clave) return Notify.show('Usuarios', 'Escribe usuario y contraseña', '⚠');
+      if (await run('crearUsuario', d, `Usuario "${d.usuario}" creado`)) { f.u.value = ''; f.n.value = ''; f.p.value = ''; }
+    };
+    content.addEventListener('change', e => {
+      const t = e.target; if (t.dataset.a !== 'rol') return;
+      const u = t.closest('tr').dataset.u;
+      run('editarUsuario', { usuario: u, rol: t.value }, `Rol de ${u}: ${ROLE_NAMES[t.value]}`);
+    });
+    content.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.x === 'ref') return load();
+      const a = t.dataset.a, tr = t.closest('tr'), u = tr && tr.dataset.u;
+      if (a === 'act') {
+        const on = t.classList.contains('on');
+        if (on && !confirm(`¿Desactivar la cuenta "${u}"? Saldrá del sistema de inmediato.`)) return;
+        run('editarUsuario', { usuario: u, activo: !on }, on ? 'Cuenta desactivada' : 'Cuenta activada');
+      }
+      if (a === 'pw') { const p = prompt(`Nueva contraseña para "${u}" (mínimo 4 caracteres):`); if (p) run('restablecerClave', { usuario: u, clave: p }, 'Contraseña restablecida'); }
+      if (a === 'kick' && confirm(`¿Cerrar todas las sesiones de "${u}"?`)) run('cerrarSesionesDe', { usuario: u }, r => (r.cerradas || 0) + ' sesiones cerradas');
+      if (a === 'del' && confirm(`¿Eliminar definitivamente el usuario "${u}"?`)) run('eliminarUsuario', { usuario: u }, 'Usuario eliminado');
+      if (a === 'end') run('cerrarSesion', { id: t.dataset.id }, 'Sesión cerrada');
+    });
+
+    load();
+    timer = setInterval(load, 30000);
+
+    WindowManager.create({
+      id: 'app-users',
+      title: 'Usuarios',
+      icon: '👥',
+      width: 820,
+      height: 600,
+      content,
+      onClose: () => clearInterval(timer)
     });
   });
 
@@ -2613,12 +3006,23 @@ input[type="range"] {
       { key: 'asteroids', name: 'VoidRacer', icon: '🚀' },
       { key: 'puzzle', name: 'ShiftMatrix', icon: '🧩' },
       { key: 'reaction', name: 'PulseReact', icon: '⚡' },
-      { key: 'settings', name: 'CoreConfig', icon: '⚙' }
+      { key: 'settings', name: 'CoreConfig', icon: '⚙' },
+      { key: 'users', name: 'Usuarios', icon: '👥' }
     ],
 
+    // Apps que el rol del usuario conectado puede ver
+    visible() { return this.apps.filter(a => Auth.can(a.key)); },
+
     init() {
+      $('#nexus-orb').onclick = () => this.toggle();
+    },
+
+    build() {
       const menu = $('#spiral-menu');
-      this.apps.forEach((app, i) => {
+      if (this.open) this.toggle(false);
+      menu.innerHTML = '';
+      this.items = [];
+      this.visible().forEach((app, i) => {
         const el = document.createElement('div');
         el.className = 'spiral-item';
         el.innerHTML = `<div class="icon">${app.icon}</div><div class="label">${app.name}</div>`;
@@ -2633,8 +3037,6 @@ input[type="range"] {
         menu.appendChild(el);
         this.items.push(el);
       });
-
-      $('#nexus-orb').onclick = () => this.toggle();
     },
 
     toggle(force) {
@@ -2651,16 +3053,32 @@ input[type="range"] {
       }
     },
 
+    // Posiciones en espiral dentro del cuadrante superior izquierdo del orbe,
+    // para que todas las apps queden siempre dentro de la pantalla
+    layout(total) {
+      const pos = [];
+      for (let ring = 0; pos.length < total; ring++) {
+        const r = 100 + ring * 72;
+        const cap = Math.floor((Math.PI / 2 * r) / 64) + 1;
+        const n = Math.min(cap, total - pos.length);
+        const ringPos = [];
+        for (let k = 0; k < n; k++) {
+          const a = Math.PI + (n === 1 ? 0.5 : k / (n - 1)) * (Math.PI / 2);
+          ringPos.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        if (ring % 2) ringPos.reverse(); // cada anillo continúa donde terminó el anterior
+        pos.push(...ringPos);
+      }
+      return pos;
+    },
+
     expand() {
       const total = this.items.length;
-      const radiusBase = 130;
+      const pos = this.layout(total);
       this.items.forEach((el, i) => {
-        // Espiral orgánica: ángulo + radio creciente
-        const t = i / total;
-        const angle = t * Math.PI * 2.6 - Math.PI / 2; // más de una vuelta
-        const radius = radiusBase + t * 70;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius;
+        // Centrar cada botón (56px) respecto al centro del orbe (64px)
+        const x = pos[i][0] - 60;
+        const y = pos[i][1] - 60;
 
         el.style.pointerEvents = 'auto';
         el.style.transitionDelay = (i * 0.035) + 's';
@@ -2718,7 +3136,7 @@ input[type="range"] {
   function renderSearchResults(q) {
     const results = $('#search-results');
     const query = q.toLowerCase().trim();
-    const matches = SpiralMenu.apps.filter(a =>
+    const matches = SpiralMenu.visible().filter(a =>
       a.name.toLowerCase().includes(query) || a.key.includes(query)
     );
     results.innerHTML = matches.map(a => `
@@ -2789,34 +3207,201 @@ input[type="range"] {
       if ($('#activity-overlay').classList.contains('visible')) closeActivity();
       else if (SpiralMenu.open) SpiralMenu.toggle(false);
     }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k' && Auth.user) {
       e.preventDefault();
       openActivity();
     }
   });
 
   // ============================================================
+  // IMPLEMENTACIÓN MULTIUSUARIO — SESIÓN Y ROLES
+  // ============================================================
+  const Auth = {
+    user: null,
+    pingTimer: null,
+
+    myApps() {
+      if (!this.user) return [];
+      const r = this.user.rol;
+      return Object.keys(Apps).filter(k => r === 'admin' ? true : r === 'usuario' ? k !== 'users' : GUEST_APPS.includes(k));
+    },
+    can(k) { return this.myApps().includes(k); },
+
+    msg(t, ok) { const m = $('#login-msg'); m.textContent = t || ''; m.classList.toggle('ok', !!ok); },
+    mode() {
+      const m = $('#login-mode'), u = srvURL();
+      m.classList.toggle('srv', !!u);
+      m.querySelector('span').textContent = u ? 'Servidor: Google Sheets' : 'Modo local (sin servidor)';
+      $('#server-url').value = u;
+    },
+
+    showLogin(msg, last) {
+      document.body.classList.add('locked');
+      this.mode();
+      this.msg(msg || '');
+      $('#login-btn').disabled = false;
+      $('#login-pass').value = '';
+      if (last) $('#login-user').value = last;
+      $('#login-screen').classList.remove('off');
+      setTimeout(() => $(last ? '#login-pass' : '#login-user').focus(), 120);
+    },
+
+    async restore() {
+      const s = loadSes();
+      if (!s) return this.showLogin();
+      SES = s;
+      try {
+        const r = await api('validar');
+        this.success(r.usuario);
+      } catch (e) {
+        if (e.red && s.usuario) { this.success(s.usuario); Notify.show('NebulaOS', 'Sin conexión con el servidor: trabajando sin verificar', '⚠'); }
+        else { clearSes(); this.showLogin(e.codigo === 'SESION' ? e.message : ''); }
+      }
+    },
+
+    bind() {
+      $('#login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const u = $('#login-user').value.trim().toLowerCase(), p = $('#login-pass').value, btn = $('#login-btn');
+        if (!u || !p) return this.msg('Escribe usuario y contraseña');
+        btn.disabled = true;
+        this.msg('Verificando…', true);
+        try {
+          const r = await api('login', { usuario: u, clave: p, dispositivo: deviceName() });
+          SES = { token: r.token, usuario: r.usuario };
+          saveSes(SES, $('#login-remember').checked);
+          this.msg('');
+          this.success(r.usuario);
+        } catch (er) {
+          this.msg(er.message);
+          btn.disabled = false;
+          AudioEngine.error();
+          $('#login-pass').select();
+        }
+      });
+      $('#login-eye').onclick = () => { const i = $('#login-pass'); i.type = i.type === 'password' ? 'text' : 'password'; };
+      $('#server-toggle').onclick = () => { $('#login-server').classList.toggle('nb-hidden'); if (!$('#login-server').classList.contains('nb-hidden')) $('#server-url').focus(); };
+      const valid = v => !v || /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v);
+      $('#server-save').onclick = () => {
+        const v = $('#server-url').value.trim();
+        if (!valid(v)) return this.msg('La URL debe empezar por https://script.google.com/');
+        try { (v && v !== SERVIDOR_URL) ? localStorage.setItem('nebula_g_srv', v) : localStorage.removeItem('nebula_g_srv'); } catch (e) {}
+        this.mode();
+        this.msg(v ? 'Servidor guardado' : 'Modo local activado', true);
+        $('#login-server').classList.add('nb-hidden');
+      };
+      $('#server-test').onclick = async () => {
+        const v = $('#server-url').value.trim();
+        if (!v) return this.msg('Pega primero la URL');
+        if (!valid(v)) return this.msg('La URL debe empezar por https://script.google.com/');
+        this.msg('Probando…', true);
+        try {
+          const r = await (await fetch(v)).json();
+          this.msg(r && r.ok ? '✓ Conexión correcta con el servidor' : 'Respuesta inesperada', !!(r && r.ok));
+        } catch (e) { this.msg('No responde. Revisa la URL y que el acceso sea "Cualquier usuario".'); }
+      };
+      $('#hud-user').onclick = () => Apps.settings.open();
+      $('#hud-logout').onclick = () => this.logout();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.ping(); });
+    },
+
+    // Los datos guardados antes de la implementación multiusuario pasan al primer usuario que entra
+    migrate() {
+      try {
+        ['writer_content', 'calc_history', 'sheet_data', 'filesystem', 'reaction_best', 'usage_stats', 'theme'].forEach(k => {
+          const v = localStorage.getItem('nebula_' + k);
+          if (v == null) return;
+          if (localStorage.getItem(Store.prefix() + k) == null) localStorage.setItem(Store.prefix() + k, v);
+          localStorage.removeItem('nebula_' + k);
+        });
+      } catch (e) {}
+    },
+
+    paint() {
+      const h = $('#hud-user');
+      h.querySelector('b').textContent = this.user.usuario;
+      h.querySelector('span').textContent = '· ' + ROLE_NAMES[this.user.rol];
+      h.title = this.user.nombre + ' — ' + ROLE_NAMES[this.user.rol];
+    },
+
+    success(u) {
+      this.user = { usuario: u.usuario, nombre: u.nombre || u.usuario, rol: u.rol };
+      NS = this.user.usuario;
+      if (SES) SES.usuario = this.user;
+      this.migrate();
+      document.documentElement.setAttribute('data-theme', Store.get('theme', 'dark') === 'light' ? 'light' : '');
+      SpiralMenu.build();
+      this.paint();
+      document.body.classList.remove('locked');
+      $('#login-screen').classList.add('off');
+      setTimeout(() => Notify.show('NebulaOS', `Bienvenido, ${esc(this.user.nombre)}. Pulsa el orbe Nexus para desplegar el menú espiral.`, '◈', 6000), 300);
+      clearInterval(this.pingTimer);
+      this.pingTimer = setInterval(() => this.ping(), 60000);
+    },
+
+    // Cada minuto comprueba que la cuenta y la sesión sigan activas
+    async ping() {
+      if (!this.user || !SES) return;
+      try {
+        const u = (await api('validar')).usuario;
+        if (u.rol !== this.user.rol) {
+          this.user.rol = u.rol; this.user.nombre = u.nombre;
+          SES.usuario = this.user;
+          SpiralMenu.build();
+          this.paint();
+          Notify.show('NebulaOS', 'Tu rol cambió a ' + ROLE_NAMES[u.rol], '◈');
+        }
+      } catch (e) { if (e.codigo === 'SESION') this.logout(e.message); }
+    },
+
+    apiError(e) {
+      if (e && e.codigo === 'SESION') return this.logout(e.message);
+      Notify.show('Error', esc(e && e.message ? e.message : 'Error'), '⚠');
+      AudioEngine.error();
+    },
+
+    async logout(msg) {
+      if (!this.user) return;
+      clearInterval(this.pingTimer);
+      if (!msg) { try { await api('salir'); } catch (e) {} }
+      [...WindowManager.windows.keys()].forEach(id => WindowManager.close(id));
+      if (SpiralMenu.open) SpiralMenu.toggle(false);
+      closeActivity();
+      clearSes();
+      const last = this.user.usuario;
+      this.user = null;
+      NS = null;
+      document.documentElement.setAttribute('data-theme', '');
+      SpiralMenu.build();
+      this.showLogin(msg || '', last);
+    }
+  };
+
+  // ============================================================
   // INICIALIZACIÓN
   // ============================================================
   function boot() {
-    // Tema guardado
-    const theme = Store.get('theme', 'dark');
-    if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    // Ninguna app se abre si el rol del usuario no la permite
+    Object.keys(Apps).forEach(k => {
+      const original = Apps[k].open;
+      Apps[k].open = function () {
+        if (!Auth.can(k)) {
+          Notify.show('Acceso denegado', 'Tu rol no tiene acceso a esta aplicación', '⛔');
+          AudioEngine.error();
+          return;
+        }
+        return original.apply(this, arguments);
+      };
+    });
 
     Particles.init();
     SpiralMenu.init();
     updateClock();
     setInterval(updateClock, 1000);
 
-    // Mensaje de bienvenida
-    setTimeout(() => {
-      Notify.show(
-        'NebulaOS',
-        'Núcleo iniciado. Pulsa el orbe Nexus para desplegar el menú espiral.',
-        '◈',
-        6000
-      );
-    }, 800);
+    // Inicio de sesión (la bienvenida aparece al entrar)
+    Auth.bind();
+    Auth.restore();
 
     // Widget arrastrable simple
     const widget = $('#widget-clock');
